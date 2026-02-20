@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Matrix Power · Умножение и степень</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f7fc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .app {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.02);
+            padding: 32px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #11181c;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #546e7a;
+            margin-bottom: 32px;
+            font-weight: 400;
+        }
+
+        /* панель управления */
+        .control-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 8px 20px -8px rgba(0,32,64,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 24px 32px;
+        }
+
+        .mode-switch {
+            display: flex;
+            background: #f1f4f9;
+            border-radius: 60px;
+            padding: 4px;
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            padding: 10px 28px;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2c3e50;
+        }
+
+        .mode-btn.active {
+            background: white;
+            box-shadow: 0 6px 14px rgba(0,20,40,0.1);
+            color: #0066f0;
+        }
+
+        .power-control {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .power-control label {
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .power-control input {
+            width: 80px;
+            padding: 10px 16px;
+            border: 1px solid #dde3e9;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: center;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .power-control input:focus {
+            outline: none;
+            border-color: #0066f0;
+            box-shadow: 0 0 0 3px rgba(0,102,240,0.15);
+        }
+
+        .dim-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .dim-btn {
+            background: white;
+            border: 1px solid #d0d9e2;
+            border-radius: 40px;
+            width: 44px;
+            height: 44px;
+            font-size: 1.4rem;
+            font-weight: 400;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #1e293b;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .dim-btn:hover {
+            background: #f0f4fe;
+            border-color: #0066f0;
+        }
+
+        .dim-value {
+            font-size: 1.3rem;
+            font-weight: 500;
+            min-width: 40px;
+            text-align: center;
+            color: #0f1825;
+        }
+
+        /* сетка матриц */
+        .matrices-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 32px;
+            justify-content: center;
+        }
+
+        .matrix-card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px 20px 26px 20px;
+            flex: 1 1 300px;
+            box-shadow: 0 12px 30px -12px rgba(0,40,80,0.1);
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .matrix-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 0 8px;
+        }
+
+        .matrix-header h3 {
+            font-weight: 500;
+            font-size: 1.4rem;
+            color: #1e293b;
+        }
+
+        .remove-col-btn {
+            background: none;
+            border: 1px solid #eaeef3;
+            border-radius: 40px;
+            padding: 6px 16px;
+            font-size: 0.9rem;
+            color: #5f6c80;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .remove-col-btn:hover {
+            background: #fee9e7;
+            border-color: #f3635f;
+            color: #b91c1c;
+        }
+
+        .matrix-table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 0;
+        }
+
+        .matrix-table {
+            border-collapse: collapse;
+            margin: 0 auto;
+        }
+
+        .matrix-table td {
+            padding: 4px;
+        }
+
+        .matrix-table input {
+            width: 70px;
+            height: 56px;
+            text-align: center;
+            font-size: 1.1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            background: #fbfdff;
+            transition: all 0.15s;
+            font-weight: 450;
+            color: #0b1a2a;
+        }
+
+        .matrix-table input:focus {
+            outline: none;
+            border-color: #0066f0;
+            box-shadow: 0 0 0 3px rgba(0,102,240,0.2);
+            background: white;
+        }
+
+        /* результирующий блок */
+        .result-area {
+            background: linear-gradient(145deg, #ffffff 0%, #f9fcff 100%);
+            border-radius: 36px;
+            padding: 28px 28px 32px 28px;
+            border: 1px solid rgba(0,0,0,0.02);
+            box-shadow: inset 0 1px 4px rgba(255,255,255,0.8), 0 12px 28px -16px #1e293b40;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .result-header h2 {
+            font-size: 1.7rem;
+            font-weight: 480;
+            color: #0c1a2b;
+        }
+
+        .result-badge {
+            background: #e6edf8;
+            border-radius: 60px;
+            padding: 6px 22px;
+            font-size: 1rem;
+            color: #1e3e6e;
+            font-weight: 480;
+        }
+
+        .result-matrix {
+            display: inline-block;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(4px);
+            padding: 24px 28px;
+            border-radius: 32px;
+            border: 1px solid rgba(0,102,255,0.1);
+            overflow-x: auto;
+            max-width: 100%;
+        }
+
+        .matrix-output {
+            border-collapse: collapse;
+        }
+
+        .matrix-output td {
+            width: 56px;
+            height: 56px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 480;
+            color: #0b2a41;
+            border: 1px solid #dee7f2;
+            background: white;
+        }
+
+        .matrix-output tr:first-child td:first-child {
+            border-top-left-radius: 18px;
+        }
+        .matrix-output tr:first-child td:last-child {
+            border-top-right-radius: 18px;
+        }
+        .matrix-output tr:last-child td:first-child {
+            border-bottom-left-radius: 18px;
+        }
+        .matrix-output tr:last-child td:last-child {
+            border-bottom-right-radius: 18px;
+        }
+
+        .footnote {
+            margin-top: 24px;
+            font-size: 0.9rem;
+            color: #617388;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 32px;
+        }
+
+        .clear-btn {
+            background: none;
+            border: 1px solid #cbd5e1;
+            border-radius: 60px;
+            padding: 8px 24px;
+            font-size: 0.95rem;
+            color: #334155;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        @media (max-width: 700px) {
+            .app { padding: 20px; border-radius: 32px; }
+            h1 { font-size: 1.8rem; }
+            .matrix-table input { width: 55px; height: 48px; font-size: 1rem; }
+            .control-panel { padding: 20px; }
+            .mode-btn { padding: 8px 18px; }
+        }
+
+        @media (max-width: 480px) {
+            .matrix-table input { width: 48px; height: 48px; }
+            .remove-col-btn span { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>matrix·power</h1>
+    <div class="subtitle">умножение / степень &nbsp;—&nbsp; интерактивно</div>
+
+    <!-- панель управления -->
+    <div class="control-panel">
+        <div class="mode-switch">
+            <button class="mode-btn active" id="modeMultiply">Умножение</button>
+            <button class="mode-btn" id="modePower">Возведение в степень</button>
+        </div>
+
+        <div class="power-control" id="powerControl">
+            <label for="powerInput">Степень:</label>
+            <input type="number" id="powerInput" min="1" max="6" value="2">
+        </div>
+
+        <div style="flex:1; min-width:140px;"></div>
+
+        <div class="dim-control">
+            <span style="color:#1e293b;">Размер:</span>
+            <button class="dim-btn" id="decDim">−</button>
+            <span class="dim-value" id="dimDisplay">2</span>
+            <button class="dim-btn" id="incDim">+</button>
+        </div>
+    </div>
+
+    <!-- две матрицы A и B -->
+    <div class="matrices-grid">
+        <!-- матрица A -->
+        <div class="matrix-card" id="matrixACard">
+            <div class="matrix-header">
+                <h3>Матрица A</h3>
+                <button class="remove-col-btn" id="removeColA"><span>убрать колонку</span> ✕</button>
+            </div>
+            <div class="matrix-table-wrapper" id="matrixAWrapper"></div>
+        </div>
+
+        <!-- матрица B -->
+        <div class="matrix-card" id="matrixBCard">
+            <div class="matrix-header">
+                <h3>Матрица B</h3>
+                <button class="remove-col-btn" id="removeColB"><span>убрать колонку</span> ✕</button>
+            </div>
+            <div class="matrix-table-wrapper" id="matrixBWrapper"></div>
+        </div>
+    </div>
+
+    <!-- результат -->
+    <div class="result-area">
+        <div class="result-header">
+            <h2>Результат</h2>
+            <div class="result-badge" id="resultLabel">A × B</div>
+        </div>
+        <div id="resultContainer" class="result-matrix">
+            <!-- результат рендерится сюда -->
+        </div>
+        <div class="footnote">
+            <span>✔ числа можно менять — результат сразу обновляется</span>
+            <button class="clear-btn" id="resetToDefault">сбросить к примеру</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ------ состояние ----------
+        let dim = 2;                       // размер матриц ( rows = cols = dim )
+        let mode = 'multiply';              // 'multiply' или 'power'
+        let power = 2;                      // степень (для power)
+
+        // данные матриц: A и B (квадратные, размер dim)
+        let matrixA = [
+            [2, 3],
+            [1, 4]
+        ];
+        let matrixB = [
+            [5, 2],
+            [3, 1]
+        ];
+
+        // ------ DOM элементы --------
+        const modeMultiplyBtn = document.getElementById('modeMultiply');
+        const modePowerBtn = document.getElementById('modePower');
+        const powerControl = document.getElementById('powerControl');
+        const powerInput = document.getElementById('powerInput');
+        const dimDisplay = document.getElementById('dimDisplay');
+        const incDim = document.getElementById('incDim');
+        const decDim = document.getElementById('decDim');
+        const removeColA = document.getElementById('removeColA');
+        const removeColB = document.getElementById('removeColB');
+        const matrixAWrapper = document.getElementById('matrixAWrapper');
+        const matrixBWrapper = document.getElementById('matrixBWrapper');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultLabel = document.getElementById('resultLabel');
+        const resetBtn = document.getElementById('resetToDefault');
+
+        // ------ утилиты -------------
+        function createEmptyMatrix(n) {
+            return Array.from({ length: n }, () => Array(n).fill(0));
+        }
+
+        function clampDim(newDim) {
+            return Math.min(5, Math.max(1, newDim));  // ограничим от 1 до 5 для наглядности
+        }
+
+        // изменить размер матрицы (обрезать или дополнить нулями)
+        function resizeMatrix(mat, newDim) {
+            const oldDim = mat.length;
+            if (newDim === oldDim) return mat.map(row => [...row]);
+            const newMat = Array.from({ length: newDim }, (_, i) => {
+                const row = Array(newDim).fill(0);
+                if (i < oldDim) {
+                    for (let j = 0; j < Math.min(oldDim, newDim); j++) {
+                        row[j] = mat[i][j] || 0;
+                    }
+                }
+                return row;
+            });
+            return newMat;
+        }
+
+        // обновить всё после изменения размерности или данных
+        function refresh() {
+            // синхронизируем display
+            dimDisplay.textContent = dim;
+
+            // подправим матрицы до нужного размера, если надо
+            if (matrixA.length !== dim || matrixA[0].length !== dim) {
+                matrixA = resizeMatrix(matrixA, dim);
+            }
+            if (matrixB.length !== dim || matrixB[0].length !== dim) {
+                matrixB = resizeMatrix(matrixB, dim);
+            }
+
+            renderMatrices();
+            computeAndRenderResult();
+        }
+
+        // ------ рендер таблиц матриц A и B -----
+        function renderMatrices() {
+            renderMatrix(matrixA, matrixAWrapper, 'A');
+            renderMatrix(matrixB, matrixBWrapper, 'B');
+        }
+
+        function renderMatrix(matrix, wrapper, label) {
+            const n = matrix.length;
+            let html = '<table class="matrix-table">';
+            for (let i = 0; i < n; i++) {
+                html += '<tr>';
+                for (let j = 0; j < n; j++) {
+                    const val = matrix[i][j];
+                    html += `<td><input type="number" value="${val}" data-matrix="${label}" data-row="${i}" data-col="${j}"></td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            wrapper.innerHTML = html;
+
+            // добавить слушатели
+            wrapper.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('input', function(e) {
+                    const target = e.target;
+                    const mat = target.dataset.matrix; // 'A' или 'B'
+                    const row = parseInt(target.dataset.row);
+                    const col = parseInt(target.dataset.col);
+                    let newVal = parseFloat(target.value);
+                    if (isNaN(newVal)) newVal = 0;
+
+                    if (mat === 'A') {
+                        if (matrixA[row] && matrixA[row][col] !== undefined) {
+                            matrixA[row][col] = newVal;
+                        } else {
+                            // на всякий случай реинит
+                            matrixA = resizeMatrix(matrixA, dim);
+                        }
+                    } else {
+                        if (matrixB[row] && matrixB[row][col] !== undefined) {
+                            matrixB[row][col] = newVal;
+                        } else {
+                            matrixB = resizeMatrix(matrixB, dim);
+                        }
+                    }
+                    // обновить результат
+                    computeAndRenderResult();
+                });
+            });
+        }
+
+        // ------ умножение матриц (A * B) -----
+        function multiplyMatrices(A, B) {
+            const n = A.length;
+            const result = Array.from({ length: n }, () => Array(n).fill(0));
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    let sum = 0;
+                    for (let k = 0; k < n; k++) {
+                        sum += (A[i][k] || 0) * (B[k][j] || 0);
+                    }
+                    result[i][j] = sum;
+                }
+            }
+            return result;
+        }
+
+        // возведение в степень (матрица A ^ power)
+        function matrixPower(mat, p) {
+            if (p === 1) return mat.map(row => [...row]);
+            // умножение квадратных матриц
+            const n = mat.length;
+            // начать с единичной
+            let result = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+            let base = mat.map(row => [...row]);
+            let exp = p;
+            while (exp > 0) {
+                if (exp & 1) {
+                    result = multiplyMatrices(result, base);
+                }
+                base = multiplyMatrices(base, base);
+                exp = Math.floor(exp / 2);
+            }
+            return result;
+        }
+
+        // ------ вычисление и вывод результата -----
+        function computeAndRenderResult() {
+            let resultMatrix;
+            if (mode === 'multiply') {
+                resultMatrix = multiplyMatrices(matrixA, matrixB);
+                resultLabel.textContent = 'A × B';
+            } else {
+                // степень: возводим A в степень power
+                resultMatrix = matrixPower(matrixA, power);
+                resultLabel.textContent = `A ^ ${power}`;
+            }
+
+            // отрисовка resultMatrix в resultContainer
+            renderResultMatrix(resultMatrix);
+        }
+
+        function renderResultMatrix(mat) {
+            const n = mat.length;
+            let html = '<table class="matrix-output">';
+            for (let i = 0; i < n; i++) {
+                html += '<tr>';
+                for (let j = 0; j < n; j++) {
+                    let val = mat[i][j];
+                    // форматирование: убираем лишние нули
+                    if (Number.isInteger(val)) val = val.toFixed(0);
+                    else val = val.toFixed(2);
+                    html += `<td>${val}</td>`;
+                }
+                html += '</tr>';
+            }
+            html += '</table>';
+            resultContainer.innerHTML = html;
+        }
+
+        // ------ удаление последней колонки (и строки тоже, чтобы остаться квадратными) -----
+        function removeLastColumnAndRow(matrix) {
+            const n = matrix.length;
+            if (n <= 1) return matrix; // нельзя уменьшить меньше 1
+            const newDim = n - 1;
+            return resizeMatrix(matrix, newDim);
+        }
+
+        // ------ обработчики -----
+        modeMultiplyBtn.addEventListener('click', () => {
+            mode = 'multiply';
+            modeMultiplyBtn.classList.add('active');
+            modePowerBtn.classList.remove('active');
+            powerControl.style.opacity = '0.5';
+            // но можно оставить видимым, просто заблокируем? мы не блокируем полностью.
+            computeAndRenderResult();
+        });
+
+        modePowerBtn.addEventListener('click', () => {
+            mode = 'power';
+            modePowerBtn.classList.add('active');
+            modeMultiplyBtn.classList.remove('active');
+            powerControl.style.opacity = '1';
+            computeAndRenderResult();
+        });
+
+        powerInput.addEventListener('input', (e) => {
+            let val = parseInt(e.target.value);
+            if (isNaN(val) || val < 1) val = 1;
+            if (val > 8) val = 8;  // ограничение чтобы не зависало
+            power = val;
+            powerInput.value = val;
+            if (mode === 'power') computeAndRenderResult();
+        });
+
+        incDim.addEventListener('click', () => {
+            const newDim = clampDim(dim + 1);
+            if (newDim === dim) return;
+            dim = newDim;
+            refresh();
+        });
+
+        decDim.addEventListener('click', () => {
+            const newDim = clampDim(dim - 1);
+            if (newDim === dim) return;
+            dim = newDim;
+            refresh();
+        });
+
+        removeColA.addEventListener('click', () => {
+            if (dim <= 1) return;
+            matrixA = removeLastColumnAndRow(matrixA);
+            dim = matrixA.length;  // обновить размер
+            // также подрежем матрицу B? обычно хотим, чтобы B осталась того же размера? 
+            // логичнее сохранить квадратность обеих. Подрежем и B до того же размера.
+            matrixB = resizeMatrix(matrixB, dim);
+            refresh();
+        });
+
+        removeColB.addEventListener('click', () => {
+            if (dim <= 1) return;
+            matrixB = removeLastColumnAndRow(matrixB);
+            dim = matrixB.length;
+            matrixA = resizeMatrix(matrixA, dim);
+            refresh();
+        });
+
+        // сброс к примеру
+        resetBtn.addEventListener('click', () => {
+            dim = 2;
+            matrixA = [
+                [2, 3],
+                [1, 4]
+            ];
+            matrixB = [
+                [5, 2],
+                [3, 1]
+            ];
+            power = 2;
+            powerInput.value = 2;
+            mode = 'multiply';
+            modeMultiplyBtn.classList.add('active');
+            modePowerBtn.classList.remove('active');
+            refresh();
+        });
+
+        // дополнительно: слушаем ввод в матрицах через делегирование уже добавлено в renderMatrix
+        // инициализация
+        function init() {
+            powerInput.value = power;
+            modeMultiplyBtn.classList.add('active');
+            modePowerBtn.classList.remove('active');
+            powerControl.style.opacity = '0.5'; // намёк, что активно при умножении не меняет ничего
+            refresh();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
